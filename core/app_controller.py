@@ -44,6 +44,7 @@ class AppController(QObject):
         self._speech_stop_event: threading.Event | None = None
         self._speech_thread: threading.Thread | None = None
         self._streaming_failed: bool = False
+        self._current_interim_text: str = ""
         self._wire_signals()
 
     def _wire_signals(self) -> None:
@@ -105,6 +106,7 @@ class AppController(QObject):
             return
 
         self.logger.info("Starting recording")
+        self._current_interim_text = ""
         self.overlay.set_state("recording")
         self.recorder.start()
 
@@ -203,6 +205,7 @@ class AppController(QObject):
         self._speech_queue = queue.Queue()
         self._speech_stop_event = threading.Event()
         self._streaming_failed = False
+        self._current_interim_text = ""
         self.recorder.chunk_recorded.connect(self._handle_chunk_recorded)
 
         def generator():
@@ -242,8 +245,11 @@ class AppController(QObject):
         if is_final:
             self.logger.info("Live transcription final: %s", text)
             self.overlay.tooltip.clear_text()
+            if self._current_interim_text:
+                self.text_injector.inject_backspaces(len(self._current_interim_text))
             injection_text = text + " "
             injection = self.text_injector.inject_in_chunks(injection_text)
+            self._current_interim_text = ""
             if not injection.success:
                 self._handle_error(injection.message)
             else:
@@ -251,9 +257,15 @@ class AppController(QObject):
         else:
             self.logger.debug("Live transcription interim: %s", text)
             self.overlay.show_preview_text(text)
+            if self._current_interim_text:
+                self.text_injector.inject_backspaces(len(self._current_interim_text))
+            injection = self.text_injector.inject(text)
+            if injection.success:
+                self._current_interim_text = text
 
     def _handle_error(self, message: str) -> None:
         self.logger.error(message)
         self.error_occurred.emit(message)
         self.status_changed.emit("error")
         self.overlay.set_state("idle")
+        self._current_interim_text = ""

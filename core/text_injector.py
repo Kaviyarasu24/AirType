@@ -47,3 +47,23 @@ class TextInjector:
             return InjectionResult(success=True, method="keyboard")
         except Exception:
             return self.inject(text)
+
+    def inject_backspaces(self, count: int) -> InjectionResult:
+        if count <= 0:
+            return InjectionResult(success=True, method="none")
+        try:
+            import keyboard
+            for _ in range(count):
+                keyboard.send("backspace")
+            return InjectionResult(success=True, method="keyboard")
+        except Exception as keyboard_error:
+            try:
+                import pyautogui
+                pyautogui.press("backspace", presses=count)
+                return InjectionResult(success=True, method="pyautogui")
+            except Exception as pyautogui_error:
+                return InjectionResult(
+                    success=False,
+                    method="none",
+                    message=f"Backspace injection failed: {keyboard_error}; pyautogui failed: {pyautogui_error}",
+                )
