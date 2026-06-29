@@ -1,0 +1,12 @@
+{
+  "credentials_file": "",
+  "microphone_name": "",
+  "language_code": "en-US",
+  "startup_with_windows": false,
+  "enable_floating_icon": true,
+  "hotkey": "ctrl+alt+space",
+  "sample_rate": 16000,
+  "recording_channels": 1,
+  "focus_poll_interval_ms": 75,
+  "logs_dir": ""
+}

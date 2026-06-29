@@ -1,0 +1,64 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyd
+
+# C extensions
+*.so
+
+# Distribution / packaging
+bin/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# PyInstaller Spec files (usually safe to ignore since build.ps1 generates on-the-fly)
+*.spec
+
+# Virtual Environments
+.venv/
+venv/
+ENV/
+env/
+pyvenv.cfg
+.python-version
+
+# IDE and Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS files
+Thumbs.db
+db.files
+desktop.ini
+
+# User Credentials & Private Keys (Sensitive Data)
+*credentials*.json
+*secret*.json
+*private*.json
+*key*.json
+credentials.json
+key.json
+secrets.json
+
+# Local Configuration (Do not commit active local settings, but keep config/settings.json template intact)
+# Use .gitignore exclusion to prevent committing local credential paths or paths specific to developer machine
+# Note: You can force-commit config/settings.json once as a baseline if needed, but local settings should remain untracked.
+/config/settings_local.json
