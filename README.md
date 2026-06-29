@@ -20,7 +20,7 @@ AirType is a lightweight, highly responsive Windows desktop application that bri
 ## Repository Structure
 
 ```
-AirFlow/
+AirType/
 ├── assets/                  # Application branding assets (e.g., icons)
 ├── config/                  # Local configuration templates
 │   └── settings.json        # Template configuration file
@@ -57,8 +57,8 @@ AirFlow/
 
 1. **Clone the Repository:**
    ```powershell
-   git clone https://github.com/your-username/AirFlow.git
-   cd AirFlow
+   git clone https://github.com/Kaviyarasu24/AirType.git
+   cd AirType
    ```
 
 2. **Set Up a Virtual Environment:**
