@@ -56,6 +56,7 @@ class AppController(QObject):
         self.recorder.recording_stopped.connect(self._handle_recording_finished)
         self.recorder.recording_error.connect(self._handle_error)
         self.live_transcript_received.connect(self._handle_live_transcript)
+        self.overlay.clicked.connect(self.toggle_recording)
 
     def start(self) -> None:
         self.focus_detector.start()

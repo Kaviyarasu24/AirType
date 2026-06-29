@@ -31,11 +31,39 @@ class RobotMicButton(QWidget):
         rect = self.rect().adjusted(4, 4, -4, -4)
         center = rect.center()
 
+        # Get state from parent FloatingMicWidget
+        parent = self.parent()
+        state = "idle"
+        pulse = False
+        if isinstance(parent, FloatingMicWidget):
+            state = parent._state
+            pulse = parent._pulse
+
+        # Configure outer gradient based on state
         outer_gradient = QRadialGradient(float(center.x()), float(center.y()), 34.0)
-        outer_gradient.setColorAt(0.0, QColor("#9ca3af"))
-        outer_gradient.setColorAt(0.45, QColor("#4b5563"))
-        outer_gradient.setColorAt(1.0, QColor("#111827"))
-        painter.setPen(QPen(QColor("#0f172a"), 2))
+        if state == "recording":
+            # Pulse the red colors
+            c1 = QColor("#fecaca") if pulse else QColor("#ef4444")
+            c2 = QColor("#dc2626")
+            c3 = QColor("#450a0a")
+            outer_gradient.setColorAt(0.0, c1)
+            outer_gradient.setColorAt(0.45, c2)
+            outer_gradient.setColorAt(1.0, c3)
+            painter.setPen(QPen(QColor("#7f1d1d"), 2))
+        elif state == "processing":
+            c1 = QColor("#fef08a")
+            c2 = QColor("#d97706")
+            c3 = QColor("#451a03")
+            outer_gradient.setColorAt(0.0, c1)
+            outer_gradient.setColorAt(0.45, c2)
+            outer_gradient.setColorAt(1.0, c3)
+            painter.setPen(QPen(QColor("#78350f"), 2))
+        else: # idle / default
+            outer_gradient.setColorAt(0.0, QColor("#9ca3af"))
+            outer_gradient.setColorAt(0.45, QColor("#4b5563"))
+            outer_gradient.setColorAt(1.0, QColor("#111827"))
+            painter.setPen(QPen(QColor("#0f172a"), 2))
+
         painter.setBrush(outer_gradient)
         painter.drawEllipse(rect)
 
@@ -53,10 +81,20 @@ class RobotMicButton(QWidget):
         painter.setBrush(head_gradient)
         painter.drawPath(head_path)
 
+        # Antenna configuration
         antenna_pen = QPen(QColor("#cbd5e1"), 2.5, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap)
         painter.setPen(antenna_pen)
         painter.drawLine(center.x(), head_rect.top() - 6, center.x(), head_rect.top())
-        painter.setBrush(QColor("#60a5fa"))
+        
+        # Antenna tip color
+        if state == "recording":
+            antenna_tip_color = QColor("#ef4444")
+        elif state == "processing":
+            antenna_tip_color = QColor("#fbbf24")
+        else:
+            antenna_tip_color = QColor("#60a5fa")
+            
+        painter.setBrush(antenna_tip_color)
         painter.setPen(Qt.PenStyle.NoPen)
         painter.drawEllipse(QPoint(center.x(), head_rect.top() - 8), 4, 4)
 
@@ -65,19 +103,37 @@ class RobotMicButton(QWidget):
         painter.drawEllipse(QPoint(head_rect.left() + 14, eye_y), 4, 4)
         painter.drawEllipse(QPoint(head_rect.right() - 14, eye_y), 4, 4)
 
+        # Glow configurations
         glow = QRadialGradient(float(center.x()), float(head_rect.bottom() - 6), 14.0)
-        glow.setColorAt(0.0, QColor(96, 165, 250, 230))
-        glow.setColorAt(1.0, QColor(30, 41, 59, 0))
+        if state == "recording":
+            glow.setColorAt(0.0, QColor(239, 68, 68, 230))
+            glow.setColorAt(1.0, QColor(69, 10, 10, 0))
+        elif state == "processing":
+            glow.setColorAt(0.0, QColor(245, 158, 11, 230))
+            glow.setColorAt(1.0, QColor(69, 26, 3, 0))
+        else:
+            glow.setColorAt(0.0, QColor(96, 165, 250, 230))
+            glow.setColorAt(1.0, QColor(30, 41, 59, 0))
+            
         painter.setBrush(glow)
         painter.drawEllipse(QPoint(center.x(), head_rect.bottom() - 5), 10, 10)
 
+        # Mic body configurations
         mic_body_rect = head_rect.adjusted(14, 20, -14, -4)
         mic_gradient = QLinearGradient(
             float(mic_body_rect.left()), float(mic_body_rect.top()),
             float(mic_body_rect.right()), float(mic_body_rect.bottom())
         )
-        mic_gradient.setColorAt(0.0, QColor("#38bdf8"))
-        mic_gradient.setColorAt(1.0, QColor("#0ea5e9"))
+        if state == "recording":
+            mic_gradient.setColorAt(0.0, QColor("#fca5a5") if pulse else QColor("#ef4444"))
+            mic_gradient.setColorAt(1.0, QColor("#b91c1c"))
+        elif state == "processing":
+            mic_gradient.setColorAt(0.0, QColor("#fef08a"))
+            mic_gradient.setColorAt(1.0, QColor("#d97706"))
+        else:
+            mic_gradient.setColorAt(0.0, QColor("#38bdf8"))
+            mic_gradient.setColorAt(1.0, QColor("#0ea5e9"))
+            
         painter.setBrush(mic_gradient)
         painter.setPen(QPen(QColor("#1e293b"), 1.2))
         painter.drawRoundedRect(mic_body_rect, 8, 8)
@@ -130,6 +186,7 @@ class TranscriptionPreviewTooltip(QWidget):
             | Qt.WindowType.WindowStaysOnTopHint
             | Qt.WindowType.Tool
             | Qt.WindowType.NoDropShadowWindowHint
+            | Qt.WindowType.WindowDoesNotAcceptFocus
         )
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground, True)
 
@@ -199,6 +256,7 @@ class FloatingMicWidget(QWidget):
             | Qt.WindowType.WindowStaysOnTopHint
             | Qt.WindowType.Tool
             | Qt.WindowType.NoDropShadowWindowHint
+            | Qt.WindowType.WindowDoesNotAcceptFocus
         )
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground, True)
         self.setFixedSize(72, 72)
@@ -230,6 +288,7 @@ class FloatingMicWidget(QWidget):
         elif state == "processing":
             self._pulse_timer.stop()
             self.setWindowOpacity(0.92)
+        self.button.update()
 
     def show_near(self, rect: tuple[int, int, int, int]) -> None:
         if not self._is_manually_positioned:
