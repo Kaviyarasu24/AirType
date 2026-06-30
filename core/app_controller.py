@@ -8,7 +8,6 @@ from PyQt6.QtCore import QObject, QPoint, pyqtSignal
 from core.config_manager import AppSettings, SettingsManager
 from core.focus_detector import FocusDetector, FocusTarget
 from core.global_mouse import GlobalMouseMonitor
-from core.hotkeys import HotkeyManager
 from core.recorder import AudioRecorder, RecordingProfile
 from core.speech_engine import GoogleSpeechEngine
 from core.text_injector import TextInjector
@@ -28,7 +27,6 @@ class AppController(QObject):
         self.logger = logger
         self.overlay = FloatingMicWidget()
         self.focus_detector = FocusDetector(settings.focus_poll_interval_ms)
-        self.hotkeys = HotkeyManager(settings.hotkey)
         self.mouse_monitor = GlobalMouseMonitor()
         self.recorder = AudioRecorder(
             RecordingProfile(
@@ -49,8 +47,6 @@ class AppController(QObject):
 
     def _wire_signals(self) -> None:
         self.focus_detector.focus_changed.connect(self._handle_focus_changed)
-        self.hotkeys.triggered.connect(self._handle_hotkey_triggered)
-        self.hotkeys.error.connect(self._handle_error)
         self.mouse_monitor.clicked.connect(self._handle_global_mouse_click)
         self.mouse_monitor.error.connect(self._handle_error)
         self.recorder.recording_started.connect(self._handle_recording_started)
@@ -61,14 +57,12 @@ class AppController(QObject):
 
     def start(self) -> None:
         self.focus_detector.start()
-        self.hotkeys.start()
         self.mouse_monitor.start()
         self.status_changed.emit("ready")
         self.logger.info("Controller started")
 
     def stop(self) -> None:
         self.focus_detector.stop()
-        self.hotkeys.stop()
         self.mouse_monitor.stop()
         if self.recorder.is_recording:
             self.recorder.stop()
@@ -86,7 +80,6 @@ class AppController(QObject):
             channels=settings.recording_channels,
             device_index=settings.preferred_input_device_index,
         )
-        self.hotkeys.update_hotkey(settings.hotkey)
         if settings.enable_floating_icon and self._focus_target is not None:
             self.overlay.show_near(self._focus_target.bounding_rect)
         elif not settings.enable_floating_icon:
@@ -121,10 +114,6 @@ class AppController(QObject):
             return
         self.overlay.show_near(target.bounding_rect)
         self.overlay.set_state("idle")
-
-    def _handle_hotkey_triggered(self, hotkey: str) -> None:
-        self.logger.info("Hotkey triggered: %s", hotkey)
-        self.toggle_recording()
 
     def _handle_global_mouse_click(self, point: QPoint) -> None:
         # Keep the floating icon in its current position when the user clicks outside.
@@ -267,5 +256,8 @@ class AppController(QObject):
         self.logger.error(message)
         self.error_occurred.emit(message)
         self.status_changed.emit("error")
-        self.overlay.set_state("idle")
+        self.overlay.set_state("error")
+        self.overlay.show_preview_text(f"Error: {message}")
         self._current_interim_text = ""
+        from PyQt6.QtCore import QTimer
+        QTimer.singleShot(4000, lambda: self.overlay.set_state("idle") if self.overlay._state == "error" else None)

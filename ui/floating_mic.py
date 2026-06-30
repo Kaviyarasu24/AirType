@@ -58,6 +58,14 @@ class RobotMicButton(QWidget):
             outer_gradient.setColorAt(0.45, c2)
             outer_gradient.setColorAt(1.0, c3)
             painter.setPen(QPen(QColor("#78350f"), 2))
+        elif state == "error":
+            c1 = QColor("#fca5a5")
+            c2 = QColor("#ef4444")
+            c3 = QColor("#7f1d1d")
+            outer_gradient.setColorAt(0.0, c1)
+            outer_gradient.setColorAt(0.45, c2)
+            outer_gradient.setColorAt(1.0, c3)
+            painter.setPen(QPen(QColor("#991b1b"), 2))
         else: # idle / default
             outer_gradient.setColorAt(0.0, QColor("#9ca3af"))
             outer_gradient.setColorAt(0.45, QColor("#4b5563"))
@@ -91,6 +99,8 @@ class RobotMicButton(QWidget):
             antenna_tip_color = QColor("#ef4444")
         elif state == "processing":
             antenna_tip_color = QColor("#fbbf24")
+        elif state == "error":
+            antenna_tip_color = QColor("#f43f5e")
         else:
             antenna_tip_color = QColor("#60a5fa")
             
@@ -111,6 +121,9 @@ class RobotMicButton(QWidget):
         elif state == "processing":
             glow.setColorAt(0.0, QColor(245, 158, 11, 230))
             glow.setColorAt(1.0, QColor(69, 26, 3, 0))
+        elif state == "error":
+            glow.setColorAt(0.0, QColor(244, 63, 94, 230))
+            glow.setColorAt(1.0, QColor(76, 5, 25, 0))
         else:
             glow.setColorAt(0.0, QColor(96, 165, 250, 230))
             glow.setColorAt(1.0, QColor(30, 41, 59, 0))
@@ -130,6 +143,9 @@ class RobotMicButton(QWidget):
         elif state == "processing":
             mic_gradient.setColorAt(0.0, QColor("#fef08a"))
             mic_gradient.setColorAt(1.0, QColor("#d97706"))
+        elif state == "error":
+            mic_gradient.setColorAt(0.0, QColor("#fda4af"))
+            mic_gradient.setColorAt(1.0, QColor("#be123c"))
         else:
             mic_gradient.setColorAt(0.0, QColor("#38bdf8"))
             mic_gradient.setColorAt(1.0, QColor("#0ea5e9"))
@@ -221,8 +237,17 @@ class TranscriptionPreviewTooltip(QWidget):
     def reposition_near(self, parent_geometry: QRect) -> None:
         parent_center_x = parent_geometry.x() + parent_geometry.width() // 2
         tooltip_width = self.width()
+        tooltip_height = self.height()
         x = parent_center_x - tooltip_width // 2
         y = parent_geometry.y() + parent_geometry.height() + 8
+        
+        from PyQt6.QtWidgets import QApplication
+        screen = QApplication.primaryScreen()
+        if screen:
+            screen_geo = screen.availableGeometry()
+            x = max(screen_geo.left() + 4, min(x, screen_geo.right() - tooltip_width - 4))
+            y = max(screen_geo.top() + 4, min(y, screen_geo.bottom() - tooltip_height - 4))
+            
         self.move(x, y)
 
     def show_text(self, text: str, parent_geometry: QRect) -> None:
@@ -288,6 +313,9 @@ class FloatingMicWidget(QWidget):
         elif state == "processing":
             self._pulse_timer.stop()
             self.setWindowOpacity(0.92)
+        elif state == "error":
+            self._pulse_timer.stop()
+            self.setWindowOpacity(1.0)
         self.button.update()
 
     def show_near(self, rect: tuple[int, int, int, int]) -> None:
@@ -295,6 +323,14 @@ class FloatingMicWidget(QWidget):
             left, top, right, bottom = rect
             x = right + 12 if right else 24
             y = max(top - 8, 24) if top else 24
+            
+            from PyQt6.QtWidgets import QApplication
+            screen = QApplication.primaryScreen()
+            if screen:
+                screen_geo = screen.availableGeometry()
+                x = max(screen_geo.left() + 4, min(x, screen_geo.right() - self.width() - 4))
+                y = max(screen_geo.top() + 4, min(y, screen_geo.bottom() - self.height() - 4))
+                
             self._default_position = QPoint(x, y)
             self._has_default_position = True
             self.move(x, y)

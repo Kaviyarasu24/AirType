@@ -13,7 +13,7 @@ AirType is a lightweight, highly responsive Windows desktop application that bri
   - **Single Utterance / Fallback Mode:** Records your voice locally and performs batch transcription. If no Google credentials are set, it automatically falls back to offline/free Speech-to-Text using the `speech_recognition` Web API engine.
 - **Reliable Text Injection:** Injects transcribed text by simulating keyboard keystrokes in small chunks. This provides maximum compatibility with Windows applications without relying on the clipboard.
 - **System Tray Control:** Runs unobtrusively in the tray, allowing you to access configuration, hide/show the widget, and safely terminate the application.
-- **Extensive Customization:** Includes a multi-option Settings panel for choosing input hardware, hotkeys, speech languages, and polling configurations.
+- **Extensive Customization:** Includes a multi-option Settings panel for choosing input hardware, speech languages, and polling configurations.
 
 ---
 
@@ -87,13 +87,13 @@ AirType/
    An icon will appear in your system tray, indicating that AirType is running.
 
 2. **Using Dictation:**
-   - Click inside any text box (e.g., Notepad, a browser input, Slack, Discord).
-   - The floating microphone button will fade in next to your active cursor/input control.
-   - Press the global toggle hotkey (default is <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>Space</kbd>) or click the microphone button directly.
-   - The button will pulse to show it is recording.
-   - Speak your message. If streaming mode is enabled, you will see a live preview tooltip below the mic.
-   - Press the hotkey again (or click the button) to end recording.
-   - The engine processes the sound, and the text is typed directly into the active field.
+    - Click inside any text box (e.g., Notepad, a browser input, Slack, Discord).
+    - The floating microphone button will fade in next to your active cursor/input control.
+    - Click the microphone button directly to start recording.
+    - The button will pulse to show it is recording.
+    - Speak your message. If streaming mode is enabled, you will see a live preview tooltip below the mic.
+    - Click the button again to end recording.
+    - The engine processes the sound, and the text is typed directly into the active field.
 
 ---
 
@@ -110,7 +110,6 @@ Settings are stored locally in `%APPDATA%\AirType\config\settings.json`.
 | `microphone_name` | `string` | `""` | Name of the preferred microphone hardware. |
 | `preferred_input_device_index`| `integer` | `null` | Index of the selected hardware input device. |
 | `language_code` | `string` | `"en-US"` | BCP-47 language tag for transcription (e.g., `"es-ES"`, `"fr-FR"`). |
-| `hotkey` | `string` | `"ctrl+alt+space"`| System-wide keyboard shortcut to toggle dictation. |
 | `enable_floating_icon` | `boolean` | `true` | Toggles whether the floating overlay icon is shown next to inputs. |
 | `focus_poll_interval_ms` | `integer` | `75` | How often (in ms) the automation engine checks for focused text fields. |
 | `sample_rate` | `integer` | `16000` | Audio recording rate in Hz. Google Cloud recommends `16000` or `8000`. |

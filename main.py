@@ -15,9 +15,10 @@ from ui.settings_window import SettingsWindow
 
 def build_app_icon() -> QIcon:
     assets_dir = Path(__file__).resolve().parent / "assets"
-    icon_path = assets_dir / "mic.ico"
-    if icon_path.exists():
-        return QIcon(str(icon_path))
+    for filename in ("mic.png", "mic.ico"):
+        icon_path = assets_dir / filename
+        if icon_path.exists():
+            return QIcon(str(icon_path))
     return QIcon()
 
 
@@ -44,11 +45,11 @@ def main() -> int:
     menu = QMenu()
     open_settings_action = QAction("Settings", menu)
     open_settings_action.triggered.connect(settings_window.show)
-    exit_action = QAction("Exit", menu)
-    exit_action.triggered.connect(app.quit)
+    close_action = QAction("Close", menu)
+    close_action.triggered.connect(app.quit)
     menu.addAction(open_settings_action)
     menu.addSeparator()
-    menu.addAction(exit_action)
+    menu.addAction(close_action)
     tray_icon.setContextMenu(menu)
     tray_icon.activated.connect(lambda reason: settings_window.show() if reason == QSystemTrayIcon.ActivationReason.Trigger else None)
     tray_icon.show()
